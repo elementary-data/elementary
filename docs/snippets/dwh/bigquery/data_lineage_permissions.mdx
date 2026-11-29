@@ -7,7 +7,6 @@ In **every project where your pipelines run queries**:
    gcloud services enable datalineage.googleapis.com --project=PROJECT_ID
    ```
 2. In [IAM & Admin](https://console.cloud.google.com/iam-admin/iam), grant the same principal you granted the roles above the role **"Data Lineage Viewer"** (`roles/datalineage.viewer`) at the project level.
+3. If the project that owns Elementary's credentials (the service account's project, or the workload identity pool's project) is not one of those projects, enable the Data Lineage API there too, the same way as in step 1.
 
-Also enable the API in the project that owns Elementary's credentials (the service account's project, or the workload identity pool's project), if it is not one of those projects.
-
-BigQuery records lineage in the project where each job runs, so a missing role or a disabled API in one project only removes column-level lineage for the jobs that ran there.
+BigQuery records lineage in the project where each job runs, so a missing role or a disabled API in one of those projects only removes column-level lineage for the jobs that ran there. If the API is disabled in the credentials project, Elementary gets no column-level lineage at all.
