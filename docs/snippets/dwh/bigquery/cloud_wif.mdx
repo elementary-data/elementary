@@ -1,3 +1,5 @@
+import DataLineagePermissions from '/snippets/dwh/bigquery/data_lineage_permissions.mdx';
+
 ### Create a Workload Identity pool and provider:
 
 1. In the Cloud Console, go to: IAM & Admin > Workload Identity Federation. Click 'CREATE POOL' (or select an existing pool), give it a name (e.g. `elementary-identity-pool`), and continue.
@@ -35,17 +37,7 @@
 
 ### Optional: grant access to the Data Lineage API
 
-Elementary uses the [Data Lineage API](https://cloud.google.com/dataplex/docs/about-data-lineage) for column-level lineage built from your BigQuery jobs. Without it, Elementary still builds table-level lineage from `INFORMATION_SCHEMA.JOBS`.
-
-In **every project where your pipelines run queries**:
-
-1. Enable the Data Lineage API: open [the API page](https://console.cloud.google.com/apis/library/datalineage.googleapis.com) and click **"Enable"**, or run:
-   ```bash
-   gcloud services enable datalineage.googleapis.com --project=PROJECT_ID
-   ```
-2. In [IAM & Admin](https://console.cloud.google.com/iam-admin/iam), grant the principalSet from step 4 the role **"Data Lineage Viewer"** (`roles/datalineage.viewer`) at the project level.
-
-BigQuery records lineage in the project where each job runs, so a missing role or a disabled API in one project only removes column-level lineage for the jobs that ran there.
+<DataLineagePermissions />
 
 ### Grant principal access to specific datasets:
 

@@ -1,3 +1,5 @@
+import DataLineagePermissions from '/snippets/dwh/bigquery/data_lineage_permissions.mdx';
+
 ### Grant service user access
 
 In order for a service user to work with Elementary Cloud, it requires the following permissions:
@@ -29,17 +31,7 @@ These roles are required for Elementary to read query history (`INFORMATION_SCHE
 
 #### Optional: grant access to the Data Lineage API
 
-Elementary uses the [Data Lineage API](https://cloud.google.com/dataplex/docs/about-data-lineage) for column-level lineage built from your BigQuery jobs. Without it, Elementary still builds table-level lineage from `INFORMATION_SCHEMA.JOBS`.
-
-In **every project where your pipelines run queries**:
-
-1. Enable the Data Lineage API: open [the API page](https://console.cloud.google.com/apis/library/datalineage.googleapis.com) and click **"Enable"**, or run:
-   ```bash
-   gcloud services enable datalineage.googleapis.com --project=PROJECT_ID
-   ```
-2. In [IAM & Admin](https://console.cloud.google.com/iam-admin/iam), grant the Elementary service account the role **"Data Lineage Viewer"** (`roles/datalineage.viewer`) at the project level.
-
-BigQuery records lineage in the project where each job runs, so a missing role or a disabled API in one project only removes column-level lineage for the jobs that ran there.
+<DataLineagePermissions />
 
 #### Step 2: Grant dataset-level role on the Elementary dataset
 
