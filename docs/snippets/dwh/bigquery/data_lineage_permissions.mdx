@@ -1,4 +1,4 @@
-Elementary uses the [Data Lineage API](https://cloud.google.com/dataplex/docs/about-data-lineage) for column-level lineage built from your BigQuery jobs. Without it, Elementary still builds table-level lineage from `INFORMATION_SCHEMA.JOBS`.
+Elementary uses the [Data Lineage API](https://cloud.google.com/dataplex/docs/about-data-lineage) for column-level lineage built from the jobs that run in BigQuery. Column-level lineage from your dbt project doesn't depend on this API. Without the API, Elementary still builds table-level lineage for BigQuery jobs from `INFORMATION_SCHEMA.JOBS`.
 
 In **every project where your pipelines run queries**:
 
