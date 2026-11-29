@@ -1,3 +1,5 @@
+import DataLineagePermissions from '/snippets/dwh/bigquery/data_lineage_permissions.mdx';
+
 ### Grant service user access
 
 In order for a service user to work with Elementary Cloud, it requires the following permissions:
@@ -26,6 +28,10 @@ These roles are required for Elementary to read query history (`INFORMATION_SCHE
    - Click **"Save"**.
 
 5. **Repeat for any additional GCP projects** referenced in your dbt sources or used by BI tools (e.g., Hex, Looker) for query execution.
+
+#### Optional: grant access to the Data Lineage API
+
+<DataLineagePermissions />
 
 #### Step 2: Grant dataset-level role on the Elementary dataset
 

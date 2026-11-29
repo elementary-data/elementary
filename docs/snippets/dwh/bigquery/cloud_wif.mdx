@@ -1,3 +1,5 @@
+import DataLineagePermissions from '/snippets/dwh/bigquery/data_lineage_permissions.mdx';
+
 ### Create a Workload Identity pool and provider:
 
 1. In the Cloud Console, go to: IAM & Admin > Workload Identity Federation. Click 'CREATE POOL' (or select an existing pool), give it a name (e.g. `elementary-identity-pool`), and continue.
@@ -32,6 +34,10 @@
    - **BigQuery Job User**
    - **BigQuery Metadata Viewer**
    - **BigQuery Resource Viewer**
+
+### Optional: grant access to the Data Lineage API
+
+<DataLineagePermissions />
 
 ### Grant principal access to specific datasets:
 
