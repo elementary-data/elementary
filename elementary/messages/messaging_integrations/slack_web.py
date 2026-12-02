@@ -232,6 +232,10 @@ class SlackWebMessagingIntegration(
             raise MessagingIntegrationDestinationNotFoundError(
                 f"Channel {channel_name} was not found by the Elementary app. Please add the app to the channel."
             ) from err
+        if err_type == "is_archived":
+            raise MessagingIntegrationDestinationNotFoundError(
+                f"Channel {channel_name} is archived. Please unarchive the channel or remove it from the alert settings."
+            ) from err
         raise MessagingIntegrationError(
             f"Failed to send a message to channel - {channel_name} ({err_type})"
         ) from err
