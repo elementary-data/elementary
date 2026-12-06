@@ -1,0 +1,12 @@
+Elementary uses the [Data Lineage API](https://cloud.google.com/dataplex/docs/about-data-lineage) for column-level lineage built from the jobs that run in BigQuery. Column-level lineage from your dbt project doesn't depend on this API. Without the API, Elementary still builds table-level lineage for BigQuery jobs from `INFORMATION_SCHEMA.JOBS`.
+
+In **every project where your pipelines run queries**:
+
+1. Enable the Data Lineage API: open [the API page](https://console.cloud.google.com/apis/library/datalineage.googleapis.com) and click **"Enable"**, or run:
+   ```bash
+   gcloud services enable datalineage.googleapis.com --project=PROJECT_ID
+   ```
+2. In [IAM & Admin](https://console.cloud.google.com/iam-admin/iam), grant the same principal you granted the roles above the role **"Data Lineage Viewer"** (`roles/datalineage.viewer`) at the project level.
+3. If the project that owns Elementary's credentials (the service account's project, or the workload identity pool's project) is not one of those projects, enable the Data Lineage API there too, the same way as in step 1.
+
+BigQuery records lineage in the project where each job runs, so a missing role or a disabled API in one of those projects only removes column-level lineage for the jobs that ran there. If the API is disabled in the credentials project, Elementary gets no column-level lineage at all.
