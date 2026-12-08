@@ -33,6 +33,10 @@ on:
         type: string
         required: false
         description: dbt's version to test with
+      python-version:
+        type: string
+        required: false
+        description: Python version to test with (defaults to 3.11)
       generate-data:
         type: boolean
         required: false
@@ -51,6 +55,9 @@ on:
         type: string
         required: false
       dbt-version:
+        type: string
+        required: false
+      python-version:
         type: string
         required: false
       generate-data:
@@ -72,6 +79,7 @@ permissions: {}
 env:
   BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
   DBT_VERSION: ${{ inputs.dbt-version || '' }}
+  PY_SUFFIX: ${{ inputs.python-version && format('_py{0}', inputs.python-version) || '' }}
   WAREHOUSE_TYPE: ${{ inputs.warehouse-type }}
   ELEMENTARY_DBT_PACKAGE_PATH: ${{ github.workspace }}/dbt-data-reliability
   CLI_INTERNAL_DBT_PKG_DIR: ${{ github.workspace }}/elementary/elementary/monitor/dbt_project
@@ -90,7 +98,7 @@ jobs:
     concurrency:
       # Serialises runs for the same warehouse × dbt-version × branch.
       # The schema name is derived from a hash of this group (see "Write dbt profiles").
-      group: tests_${{ inputs.warehouse-type }}_dbt_${{ inputs.dbt-version }}_${{ github.head_ref || github.ref_name }}
+      group: tests_${{ inputs.warehouse-type }}_dbt_${{ inputs.dbt-version }}${{ inputs.python-version && format('_py{0}', inputs.python-version) || '' }}_${{ github.head_ref || github.ref_name }}
       cancel-in-progress: true
     steps:
       - name: Checkout Elementary
@@ -267,7 +275,7 @@ jobs:
       - name: Setup Python
         uses: actions/setup-python@v6
         with:
-          python-version: "3.11"
+          python-version: ${{ inputs.python-version || '3.11' }}
 
       - name: Install Spark requirements
         if: inputs.warehouse-type == 'spark'
@@ -391,7 +399,7 @@ jobs:
           else
             # Cloud adapters: unique schema per run to avoid collisions.
             # Schema name = py_<YYMMDD_HHMMSS>_<branch≤19>_<8-char hash>
-            CONCURRENCY_GROUP="tests_${WAREHOUSE_TYPE}_dbt_${DBT_VERSION}_${BRANCH_NAME}"
+            CONCURRENCY_GROUP="tests_${WAREHOUSE_TYPE}_dbt_${DBT_VERSION}${PY_SUFFIX}_${BRANCH_NAME}"
             SHORT_HASH=$(echo -n "$CONCURRENCY_GROUP" | sha256sum | head -c 8)
             SAFE_BRANCH=$(echo "${BRANCH_NAME}" | awk '{print tolower($0)}' | sed "s/[^a-z0-9]/_/g; s/__*/_/g" | head -c 19)
             DATE_STAMP=$(date -u +%y%m%d_%H%M%S)
@@ -529,7 +537,7 @@ jobs:
       - name: Set report artifact name
         id: set_report_artifact_name
         run: |
-          ARTIFACT_NAME=$(echo "report_${WAREHOUSE_TYPE}_${BRANCH_NAME}_dbt_${DBT_VERSION}.html" | awk '{print tolower($0)}' | sed 's#[":/\\<>|*?-]#_#g')
+          ARTIFACT_NAME=$(echo "report_${WAREHOUSE_TYPE}_${BRANCH_NAME}_dbt_${DBT_VERSION}${PY_SUFFIX}.html" | awk '{print tolower($0)}' | sed 's#[":/\\<>|*?-]#_#g')
           echo "artifact_name=$ARTIFACT_NAME" >> "$GITHUB_OUTPUT"
 
       - name: Upload report artifact
@@ -546,17 +554,17 @@ jobs:
           -t "$WAREHOUSE_TYPE"
           --project-dir "$E2E_DBT_PROJECT_DIR"
           --project-profile-target "$WAREHOUSE_TYPE"
-          --slack-file-name "report_${WAREHOUSE_TYPE}_${BRANCH_NAME}.html"
+          --slack-file-name "report_${WAREHOUSE_TYPE}_${BRANCH_NAME}${PY_SUFFIX}.html"
           --slack-token "$SLACK_TOKEN"
           --slack-channel-name oss-ci-tests
-          --bucket-file-path "ci_reports/report_${WAREHOUSE_TYPE}_${BRANCH_NAME}.html"
+          --bucket-file-path "ci_reports/report_${WAREHOUSE_TYPE}_${BRANCH_NAME}${PY_SUFFIX}.html"
           --s3-bucket-name elementary-ci-artifacts
           --update-bucket-website true
 
       - name: Set artifact name
         id: set_artifact_name
         run: |
-          ARTIFACT_NAME=$(echo "edr_${WAREHOUSE_TYPE}_${BRANCH_NAME}_dbt_${DBT_VERSION}.log" | awk '{print tolower($0)}' | sed 's#[":/\\<>|*?-]#_#g')
+          ARTIFACT_NAME=$(echo "edr_${WAREHOUSE_TYPE}_${BRANCH_NAME}_dbt_${DBT_VERSION}${PY_SUFFIX}.log" | awk '{print tolower($0)}' | sed 's#[":/\\<>|*?-]#_#g')
           echo "artifact_name=$ARTIFACT_NAME" >> "$GITHUB_OUTPUT"
 
       - name: Upload edr log
