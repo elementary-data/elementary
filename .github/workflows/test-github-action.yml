@@ -154,7 +154,7 @@ jobs:
             edr monitor
             -t snowflake
             --slack-token "${{ secrets.CI_SLACK_TOKEN }}"
-            --slack-channel-name oss-ci-tests
+            --slack-channel-name elementary-oss-ci-tests
             &&
             edr monitor report
             -t snowflake
