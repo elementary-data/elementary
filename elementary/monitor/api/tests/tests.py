@@ -95,7 +95,10 @@ class TestsAPI(APIClient):
                 for test_result in filtered_test_results_db_rows
                 if (
                     test_result.model_unique_id
-                    and test_result.model_unique_id.endswith(filter.model)
+                    and (
+                        test_result.model_unique_id == filter.model
+                        or test_result.model_unique_id.endswith(f".{filter.model}")
+                    )
                 )
             ]
 
