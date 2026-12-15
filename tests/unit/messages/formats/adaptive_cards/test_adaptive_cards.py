@@ -13,7 +13,16 @@ from pathlib import Path
 
 import pytest
 
-from elementary.messages.blocks import HeaderBlock
+from elementary.messages.blocks import (
+    ExpandableBlock,
+    FactBlock,
+    FactListBlock,
+    HeaderBlock,
+    LineBlock,
+    LinesBlock,
+    MentionBlock,
+    TextBlock,
+)
 from elementary.messages.formats.adaptive_cards import format_adaptive_card
 from elementary.messages.message_body import MessageBody
 from tests.unit.messages.formats.base_test_format import BaseTestFormat
@@ -70,3 +79,89 @@ class TestAdaptiveCards(BaseTestFormat[dict]):
             result = format_adaptive_card(message_body, version=version)
             assert result["version"] == version
             assert result["type"] == "AdaptiveCard"
+
+
+def _lines(*users: str) -> LinesBlock:
+    return LinesBlock(
+        lines=[LineBlock(inlines=[MentionBlock(user=user) for user in users], sep=", ")]
+    )
+
+
+def _mention_entity(email: str) -> dict:
+    return {
+        "type": "mention",
+        "text": f"<at>{email}</at>",
+        "mentioned": {"id": email, "name": email},
+    }
+
+
+def test_email_is_mentioned():
+    card = format_adaptive_card(MessageBody(blocks=[_lines("ada@example.com")]))
+
+    assert card["body"][0]["items"][0]["text"] == "<at>ada@example.com</at>"
+    assert card["msteams"] == {
+        "width": "Full",
+        "entities": [_mention_entity("ada@example.com")],
+    }
+
+
+@pytest.mark.parametrize(
+    "user",
+    ["ada", "@ada", "data team", "ada@localhost", "Ada <ada@example.com>", "a@b@c.com"],
+)
+def test_other_than_email_stays_plain_text(user: str):
+    card = format_adaptive_card(MessageBody(blocks=[_lines(user)]))
+
+    assert card["body"][0]["items"][0]["text"] == user
+    assert card["msteams"] == {"width": "Full"}
+
+
+def test_mentions_are_collected_from_every_block_once():
+    message = MessageBody(
+        blocks=[
+            FactListBlock(
+                facts=[
+                    FactBlock(
+                        title=LineBlock(inlines=[TextBlock(text="Owners")]),
+                        value=LineBlock(
+                            inlines=[
+                                MentionBlock(user="ada@example.com"),
+                                MentionBlock(user="grace"),
+                            ],
+                            sep=", ",
+                        ),
+                    )
+                ]
+            ),
+            LinesBlock(
+                lines=[
+                    LineBlock(
+                        inlines=[
+                            TextBlock(text="Subscribers:"),
+                            LineBlock(inlines=[MentionBlock(user="alan@example.com")]),
+                        ]
+                    )
+                ]
+            ),
+            ExpandableBlock(
+                title="More", body=[_lines("ada@example.com", "joan@ex.com")]
+            ),
+        ]
+    )
+    card = format_adaptive_card(message)
+
+    facts = card["body"][0]["items"][0]["facts"]
+    assert facts == [{"title": "Owners", "value": "<at>ada@example.com</at>, grace"}]
+    assert card["msteams"]["entities"] == [
+        _mention_entity("ada@example.com"),
+        _mention_entity("alan@example.com"),
+        _mention_entity("joan@ex.com"),
+    ]
+
+
+def test_mention_markup_in_text_does_not_mention():
+    text = "<at>ada@example.com</at>"
+    message = MessageBody(
+        blocks=[LinesBlock(lines=[LineBlock(inlines=[TextBlock(text=text)])])]
+    )
+    assert "entities" not in format_adaptive_card(message)["msteams"]

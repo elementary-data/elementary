@@ -28,6 +28,24 @@ Or just `edr monitor` if you used `config.yml`.
 
 ---
 
+## Mention owners and subscribers
+
+Owners and subscribers that are set as email addresses are mentioned in the alert, so they get a Teams notification:
+
+```yml
+models:
+  - name: my_model
+    config:
+      meta:
+        owner: "jessica.jones@example.com"
+        subscribers: ["joe.joseph@example.com"]
+```
+
+Use the address the user signs in to Teams with (the Microsoft Entra user principal name), which can be different from their mailbox address.
+Anything that isn't an email address, such as a name or a team, is shown as text.
+
+---
+
 ## Alert on source freshness failures
 
 _Not supported in dbt cloud_

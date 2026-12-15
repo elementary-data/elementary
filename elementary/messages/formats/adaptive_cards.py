@@ -1,5 +1,6 @@
+import re
 import uuid
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Iterator, List, Optional, Sequence
 
 from elementary.messages.blocks import (
     ActionsBlock,
@@ -30,6 +31,9 @@ COLOR_TO_STYLE = {
     Color.GREEN: "Good",
 }
 
+# Teams resolves a mentioned user by its UPN, which is an email address.
+EMAIL_PATTERN = re.compile(r"[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+")
+
 
 def format_icon(icon: Icon) -> str:
     return ICON_TO_UNICODE[icon]
@@ -44,6 +48,12 @@ def format_text_block(block: TextBlock) -> str:
         return block.text
 
 
+def format_mention_block(block: MentionBlock) -> str:
+    if not EMAIL_PATTERN.fullmatch(block.user):
+        return block.user
+    return f"<at>{block.user}</at>"
+
+
 def format_inline_block(block: InlineBlock) -> str:
     if isinstance(block, IconBlock):
         return format_icon(block.icon)
@@ -54,7 +64,7 @@ def format_inline_block(block: InlineBlock) -> str:
     elif isinstance(block, InlineCodeBlock):
         return block.code
     elif isinstance(block, MentionBlock):
-        return block.user
+        return format_mention_block(block)
     elif isinstance(block, LineBlock):
         return format_line_block_text(block)
     elif isinstance(block, WhitespaceBlock):
@@ -250,12 +260,53 @@ def format_adaptive_card_body(message: MessageBody) -> List[Dict[str, Any]]:
     return format_message_blocks(message.blocks, message.color)
 
 
+def _iter_line_mentions(line: LineBlock) -> Iterator[MentionBlock]:
+    for inline in line.inlines:
+        if isinstance(inline, MentionBlock):
+            yield inline
+        elif isinstance(inline, LineBlock):
+            yield from _iter_line_mentions(inline)
+
+
+def _iter_mentions(blocks: Sequence[MessageBlock]) -> Iterator[MentionBlock]:
+    for block in blocks:
+        if isinstance(block, LinesBlock):
+            for line in block.lines:
+                yield from _iter_line_mentions(line)
+        elif isinstance(block, FactListBlock):
+            for fact in block.facts:
+                yield from _iter_line_mentions(fact.title)
+                yield from _iter_line_mentions(fact.value)
+        elif isinstance(block, ExpandableBlock):
+            yield from _iter_mentions(block.body)
+
+
+def format_mention_entities(message: MessageBody) -> List[Dict[str, Any]]:
+    # Every <at> tag in the card's text needs an entity with the same text.
+    emails = dict.fromkeys(
+        mention.user
+        for mention in _iter_mentions(message.blocks)
+        if EMAIL_PATTERN.fullmatch(mention.user)
+    )
+    return [
+        {
+            "type": "mention",
+            "text": f"<at>{email}</at>",
+            "mentioned": {"id": email, "name": email},
+        }
+        for email in emails
+    ]
+
+
 def format_adaptive_card(message: MessageBody, version: str = "1.5") -> Dict[str, Any]:
     if version < "1.2" or version > "1.6":
         raise ValueError(f"Version {version} is not supported")
+    msteams: Dict[str, Any] = {"width": "Full"}
+    if mention_entities := format_mention_entities(message):
+        msteams["entities"] = mention_entities
     return {
         "type": "AdaptiveCard",
         "body": format_adaptive_card_body(message),
         "version": version,
-        "msteams": {"width": "Full"},
+        "msteams": msteams,
     }
