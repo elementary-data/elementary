@@ -1050,3 +1050,31 @@ def test_reused_status_does_not_crash_filter_alerts():
 
     # Status enum must include REUSED
     assert Status("reused") is Status.REUSED
+
+
+def test_filter_alerts_by_model_matches_versioned_model():
+    test_alerts, _, _ = initial_alerts()
+    test_alerts[0].data.model_unique_id = "model.proj.orders.v2"
+    test_alerts[1].data.model_unique_id = "model.proj.customer_orders"
+
+    filter = FiltersSchema(
+        models=[FilterSchema(values=["orders"], type=FilterType.IS)], statuses=[]
+    )
+    assert [alert.id for alert in filter_alerts(test_alerts, filter)] == [
+        "test_alert_1"
+    ]
+
+    filter = FiltersSchema(
+        models=[FilterSchema(values=["orders"], type=FilterType.IS_NOT)],
+        statuses=[],
+    )
+    assert "test_alert_1" not in [
+        alert.id for alert in filter_alerts(test_alerts, filter)
+    ]
+
+    filter = FiltersSchema(
+        models=[FilterSchema(values=["orders.v2"], type=FilterType.IS)], statuses=[]
+    )
+    assert [alert.id for alert in filter_alerts(test_alerts, filter)] == [
+        "test_alert_1"
+    ]
