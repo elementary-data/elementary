@@ -76,14 +76,18 @@ def test_get_test_results_summary_model_filter_matches_whole_model_name(
     ]
     rows[0].model_unique_id = "model.proj.orders"
     rows[1].model_unique_id = "model.proj.customer_orders"
-    for row in rows[2:]:
+    rows[2].model_unique_id = "model.proj.orders.v2"
+    for row in rows[3:]:
         row.model_unique_id = "model.proj.other"
 
     summary = tests_api_mock.get_test_results_summary(
         filter=SelectorFilterSchema(model="orders")
     )
 
-    assert [s.elementary_unique_id for s in summary] == [rows[0].elementary_unique_id]
+    assert [s.elementary_unique_id for s in summary] == [
+        rows[0].elementary_unique_id,
+        rows[2].elementary_unique_id,
+    ]
 
 
 @pytest.fixture
