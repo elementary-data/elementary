@@ -1,5 +1,7 @@
 from datetime import datetime
 
+import pytest
+
 from elementary.monitor.api.alerts.alert_filters import filter_alerts
 from elementary.monitor.data_monitoring.schema import (
     FilterSchema,
@@ -1078,3 +1080,20 @@ def test_filter_alerts_by_model_matches_versioned_model():
     assert [alert.id for alert in filter_alerts(test_alerts, filter)] == [
         "test_alert_1"
     ]
+
+
+@pytest.mark.parametrize(
+    "unique_id, name",
+    [
+        ("model.proj.v2", "proj"),  # a model that is called "v2"
+        ("source.proj.orders.v2", "orders"),  # a source table that is called "v2"
+    ],
+)
+def test_filter_alerts_by_model_only_strips_model_versions(unique_id, name):
+    test_alerts, _, _ = initial_alerts()
+    test_alerts[0].data.model_unique_id = unique_id
+
+    filter = FiltersSchema(
+        models=[FilterSchema(values=[name], type=FilterType.IS)], statuses=[]
+    )
+    assert filter_alerts(test_alerts[:1], filter) == []

@@ -30,7 +30,7 @@ def _get_model_names(model_unique_id: str) -> List[str]:
     names = [model_unique_id, *get_string_ends(model_unique_id, ".")]
     # A versioned model ("model.proj.orders.v2") also matches its plain name
     # ("orders"), the way dbt's own "--select orders" picks every version.
-    unversioned_id = re.sub(r"\.v\d+$", "", model_unique_id)
+    unversioned_id = re.sub(r"^(model\.[^.]+\..+)\.v\d+$", r"\1", model_unique_id)
     if unversioned_id != model_unique_id:
         names.extend(get_string_ends(unversioned_id, "."))
     return names
