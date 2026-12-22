@@ -556,7 +556,7 @@ jobs:
           --project-profile-target "$WAREHOUSE_TYPE"
           --slack-file-name "report_${WAREHOUSE_TYPE}_${BRANCH_NAME}${PY_SUFFIX}.html"
           --slack-token "$SLACK_TOKEN"
-          --slack-channel-name oss-ci-tests
+          --slack-channel-name elementary-oss-ci-tests
           --bucket-file-path "ci_reports/report_${WAREHOUSE_TYPE}_${BRANCH_NAME}${PY_SUFFIX}.html"
           --s3-bucket-name elementary-ci-artifacts
           --update-bucket-website true
