@@ -7,31 +7,24 @@ from dateutil import tz
 
 from elementary.clients.api.api_client import APIClient
 from elementary.clients.dbt.base_dbt_runner import BaseDbtRunner
-from elementary.monitor.api.tests.schema import (
-    DbtTestResultSchema,
-    ElementaryTestResultSchema,
-    InvocationSchema,
-    InvocationsSchema,
-    TestMetadataSchema,
-    TestResultSchema,
-    TestResultSummarySchema,
-    TestRunSchema,
-    TestSchema,
-)
-from elementary.monitor.api.tests.utils import (
-    get_display_name,
-    get_normalized_full_path,
-    get_table_full_name,
-    get_test_configuration,
-)
+from elementary.monitor.api.tests.schema import (DbtTestResultSchema,
+                                                 ElementaryTestResultSchema,
+                                                 InvocationSchema,
+                                                 InvocationsSchema,
+                                                 TestMetadataSchema,
+                                                 TestResultSchema,
+                                                 TestResultSummarySchema,
+                                                 TestRunSchema, TestSchema)
+from elementary.monitor.api.tests.utils import (get_display_name,
+                                                get_normalized_full_path,
+                                                get_table_full_name,
+                                                get_test_configuration)
 from elementary.monitor.api.totals_schema import TotalsSchema
 from elementary.monitor.data_monitoring.schema import SelectorFilterSchema
 from elementary.monitor.fetchers.invocations.schema import DbtInvocationSchema
-from elementary.monitor.fetchers.tests.schema import (
-    NormalizedTestSchema,
-    TestDBRowSchema,
-    TestResultDBRowSchema,
-)
+from elementary.monitor.fetchers.tests.schema import (NormalizedTestSchema,
+                                                      TestDBRowSchema,
+                                                      TestResultDBRowSchema)
 from elementary.monitor.fetchers.tests.tests import TestsFetcher
 from elementary.utils.log import get_logger
 from elementary.utils.time import convert_utc_iso_format_to_datetime
@@ -39,15 +32,15 @@ from elementary.utils.time import convert_utc_iso_format_to_datetime
 logger = get_logger(__name__)
 
 
-
 def _model_matches(model_unique_id: str, model: str) -> bool:
     # Match the whole model name, so "orders" does not match "customer_orders".
     # A versioned model ("model.proj.orders.v2") matches its plain name too.
-    unversioned = re.sub(r"\.v\d+$", "", model_unique_id)
+    unversioned = re.sub(r"^(model\.[^.]+\..+)\.v\d+$", r"\1", model_unique_id)
     return any(
         unique_id == model or unique_id.endswith(f".{model}")
         for unique_id in (model_unique_id, unversioned)
     )
+
 
 class TestsAPI(APIClient):
     def __init__(

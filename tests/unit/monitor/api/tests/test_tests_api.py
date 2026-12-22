@@ -1,7 +1,6 @@
 import pytest
 
 from elementary.monitor.data_monitoring.schema import SelectorFilterSchema
-
 from tests.mocks.api.tests_api_mock import MockTestsAPI
 
 
@@ -93,3 +92,17 @@ def test_get_test_results_summary_model_filter_matches_whole_model_name(
 @pytest.fixture
 def tests_api_mock() -> MockTestsAPI:
     return MockTestsAPI()
+
+
+def test_get_test_results_summary_model_filter_keeps_a_model_called_v2(
+    tests_api_mock: MockTestsAPI,
+):
+    for row in tests_api_mock.test_results_db_rows:
+        row.model_unique_id = "model.proj.v2"
+
+    assert (
+        tests_api_mock.get_test_results_summary(
+            filter=SelectorFilterSchema(model="proj")
+        )
+        == []
+    )
