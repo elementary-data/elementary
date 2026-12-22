@@ -69,6 +69,7 @@ dbt-athena-community = {version = ">=1.8,<2.0.0", optional = true}
 # dbt-athena 1.10.x is incompatible with PyAthena 3.35+; remove when dbt-athena ships boto3 connection manager.
 pyathena = {version = ">=2.25,<3.35", optional = true}
 dbt-trino = {version = ">=1.8,<2.0.0", optional = true}
+trino = {version = ">=0.341.0", optional = true}  # transitive dependency via dbt-trino, floored to drop orjson, which has no release that fixes GHSA-x24x-6cph-g679
 dbt-clickhouse = {version = ">=1.8,<2.0.0", optional = true}
 dbt-duckdb = {version = ">=1.8,<2.0.0", optional = true}
 dbt-dremio = {version = ">=1.8,<2.0.0", optional = true}
@@ -88,7 +89,7 @@ dbt1-databricks = ["dbt-core", "dbt-databricks"]
 dbt1-spark = ["dbt-core", "dbt-spark"]
 dbt1-athena = ["dbt-core", "dbt-athena-community", "pyathena"]
 dbt1-clickhouse = ["dbt-core", "dbt-clickhouse"]
-dbt1-trino = ["dbt-core", "dbt-trino"]
+dbt1-trino = ["dbt-core", "dbt-trino", "trino"]
 dbt1-duckdb = ["dbt-core", "dbt-duckdb"]
 dbt1-dremio = ["dbt-core", "dbt-dremio"]
 dbt1-fabric = ["dbt-core", "dbt-fabric"]
@@ -101,7 +102,7 @@ databricks = ["dbt-core", "dbt-databricks"]
 spark = ["dbt-core", "dbt-spark"]
 athena = ["dbt-core", "dbt-athena-community", "pyathena"]
 clickhouse = ["dbt-core", "dbt-clickhouse"]
-trino = ["dbt-core", "dbt-trino"]
+trino = ["dbt-core", "dbt-trino", "trino"]
 duckdb = ["dbt-core", "dbt-duckdb"]
 dremio = ["dbt-core", "dbt-dremio"]
 fabric = ["dbt-core", "dbt-fabric"]
@@ -110,8 +111,8 @@ sqlserver = ["dbt-core", "dbt-sqlserver"]
 # outdated transitive dependencies (dbt-core==1.8.5, azure-cli pre-release) that block
 # security patches for deepdiff, protobuf, and pyopenssl. Users who need these adapters
 # can still install them directly (e.g. pip install dbt-fabricspark dbt-vertica).
-dbt1-all = ["dbt-core", "dbt-snowflake", "dbt-bigquery", "dbt-redshift", "dbt-postgres", "dbt-databricks", "dbt-spark", "dbt-athena-community", "pyathena", "dbt-trino", "dbt-clickhouse", "dbt-duckdb", "dbt-dremio", "dbt-fabric", "dbt-sqlserver"]
-all = ["dbt-core", "dbt-snowflake", "dbt-bigquery", "dbt-redshift", "dbt-postgres", "dbt-databricks", "dbt-spark", "dbt-athena-community", "pyathena", "dbt-trino", "dbt-clickhouse", "dbt-duckdb", "dbt-dremio", "dbt-fabric", "dbt-sqlserver"]
+dbt1-all = ["dbt-core", "dbt-snowflake", "dbt-bigquery", "dbt-redshift", "dbt-postgres", "dbt-databricks", "dbt-spark", "dbt-athena-community", "pyathena", "dbt-trino", "trino", "dbt-clickhouse", "dbt-duckdb", "dbt-dremio", "dbt-fabric", "dbt-sqlserver"]
+all = ["dbt-core", "dbt-snowflake", "dbt-bigquery", "dbt-redshift", "dbt-postgres", "dbt-databricks", "dbt-spark", "dbt-athena-community", "pyathena", "dbt-trino", "trino", "dbt-clickhouse", "dbt-duckdb", "dbt-dremio", "dbt-fabric", "dbt-sqlserver"]
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]
