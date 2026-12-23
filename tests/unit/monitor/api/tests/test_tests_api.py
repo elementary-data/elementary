@@ -1,5 +1,6 @@
 import pytest
 
+from elementary.monitor.data_monitoring.schema import SelectorFilterSchema
 from tests.mocks.api.tests_api_mock import MockTestsAPI
 
 
@@ -64,6 +65,44 @@ def test_parse_test_db_row(
     )
 
 
+def test_get_test_results_summary_model_filter_matches_whole_model_name(
+    tests_api_mock: MockTestsAPI,
+):
+    rows = [
+        row
+        for row in tests_api_mock.test_results_db_rows
+        if row.invocations_rank_index == 1
+    ]
+    rows[0].model_unique_id = "model.proj.orders"
+    rows[1].model_unique_id = "model.proj.customer_orders"
+    rows[2].model_unique_id = "model.proj.orders.v2"
+    for row in rows[3:]:
+        row.model_unique_id = "model.proj.other"
+
+    summary = tests_api_mock.get_test_results_summary(
+        filter=SelectorFilterSchema(model="orders")
+    )
+
+    assert [s.elementary_unique_id for s in summary] == [
+        rows[0].elementary_unique_id,
+        rows[2].elementary_unique_id,
+    ]
+
+
 @pytest.fixture
 def tests_api_mock() -> MockTestsAPI:
     return MockTestsAPI()
+
+
+def test_get_test_results_summary_model_filter_keeps_a_model_called_v2(
+    tests_api_mock: MockTestsAPI,
+):
+    for row in tests_api_mock.test_results_db_rows:
+        row.model_unique_id = "model.proj.v2"
+
+    assert (
+        tests_api_mock.get_test_results_summary(
+            filter=SelectorFilterSchema(model="proj")
+        )
+        == []
+    )
