@@ -1,3 +1,4 @@
+import re
 from typing import List, Optional
 
 from elementary.monitor.data_monitoring.schema import (
@@ -25,6 +26,16 @@ def get_string_ends(input_string: str, splitter: str) -> List[str]:
     return result
 
 
+def _get_model_names(model_unique_id: str) -> List[str]:
+    names = [model_unique_id, *get_string_ends(model_unique_id, ".")]
+    # A versioned model ("model.proj.orders.v2") also matches its plain name
+    # ("orders"), the way dbt's own "--select orders" picks every version.
+    unversioned_id = re.sub(r"^(model\.[^.]+\..+)\.v\d+$", r"\1", model_unique_id)
+    if unversioned_id != model_unique_id:
+        names.extend(get_string_ends(unversioned_id, "."))
+    return names
+
+
 def _get_alert_node_name(alert: PendingAlertSchema) -> Optional[str]:
     alert_node_name = None
     alert_type = AlertTypes(alert.type)
@@ -50,10 +61,7 @@ def apply_filters_schema_on_alert(
 ) -> bool:
     tags = alert.data.tags or []
     models = (
-        [
-            alert.data.model_unique_id,
-            *get_string_ends(alert.data.model_unique_id, "."),
-        ]
+        _get_model_names(alert.data.model_unique_id)
         if alert.data.model_unique_id
         else []
     )
