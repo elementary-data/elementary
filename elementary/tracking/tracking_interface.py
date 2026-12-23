@@ -49,6 +49,8 @@ class Tracking(BaseTracking):
     def __init__(self, config: Config):
         super().__init__(config)
         posthog.project_api_key = self.POSTHOG_PROJECT_API_KEY
+        # posthog 3-7 only read the module-level api_key; 8 treats it as an alias
+        posthog.api_key = self.POSTHOG_PROJECT_API_KEY
 
     def _send_event(
         self,
