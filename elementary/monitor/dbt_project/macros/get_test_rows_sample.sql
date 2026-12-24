@@ -6,7 +6,7 @@
 {%- macro get_test_rows_sample(legacy_result_rows, result_rows_agate) -%}
 
     {% set result_rows = [] %}
-    {% if legacy_result_rows is defined and legacy_result_rows is not none %}
+    {% if legacy_result_rows is defined and legacy_result_rows is not none and legacy_result_rows != "" %}
         {% set result_rows = fromjson(legacy_result_rows) %}
     {% elif result_rows_agate %}
         {% set result_row_column = result_rows_agate.columns["result_row"] %}
