@@ -1,8 +1,8 @@
 {% macro populate_test_alerts(days_back=1, disable_samples=false) %}
-    {% set test_result_rows_agate = not disable_samples and elementary_cli.get_result_rows_agate(days_back) %}
-
     {% set test_alerts = [] %}
     {% set raw_test_alerts_agate = run_query(elementary_cli.populate_test_alerts_query(days_back)) %}
+    {# Read samples after failures: a test finishing in between would otherwise yield an alert without its sample. #}
+    {% set test_result_rows_agate = not disable_samples and elementary_cli.get_result_rows_agate(days_back) %}
     {% set raw_test_alerts = elementary.agate_to_dicts(raw_test_alerts_agate) %}
     
     {% for raw_test_alert in raw_test_alerts %}
