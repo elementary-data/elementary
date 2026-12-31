@@ -1,10 +1,10 @@
-ARG SPARK_IMAGE=apache/spark:3.3.3
+ARG SPARK_IMAGE=apache/spark:3.5.10
 FROM ${SPARK_IMAGE}
 
 # delta-core_<scala> before Delta 3.0, delta-spark_<scala> from 3.0.
-ARG DELTA_ARTIFACT=delta-core_2.12
-ARG DELTA_VERSION=2.2.0
-ARG POSTGRES_JDBC_VERSION=42.7.13
+ARG DELTA_ARTIFACT=delta-spark_2.12
+ARG DELTA_VERSION=3.3.3
+ARG POSTGRES_JDBC_VERSION=42.7.15
 
 ENV PATH="${SPARK_HOME}/bin:${SPARK_HOME}/sbin:${PATH}"
 
