@@ -33,10 +33,12 @@ def convert_utc_time_to_timezone(
 def convert_local_time_to_timezone(
     local_time: datetime, timezone: Optional[str] = None
 ) -> datetime:
-    from_zone = tz.tzlocal()
+    # A time without a timezone is local time. A time that states its own
+    # timezone or UTC offset is converted from it.
     to_zone = tz.gettz(timezone) if timezone else tz.tzutc()
-    local_time_with_timezone = local_time.replace(tzinfo=from_zone)
-    return local_time_with_timezone.astimezone(to_zone)
+    if local_time.tzinfo is None:
+        local_time = local_time.replace(tzinfo=tz.tzlocal())
+    return local_time.astimezone(to_zone)
 
 
 def convert_time_to_timezone(
