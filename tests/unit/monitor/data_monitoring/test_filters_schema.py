@@ -1,6 +1,26 @@
+from unittest.mock import patch
+
 import pytest
+from dateutil import tz
 
 from elementary.monitor.data_monitoring.schema import FiltersSchema, FilterType
+
+
+@pytest.mark.parametrize(
+    "invocation_time, expected",
+    [
+        ("2024-01-01 10:00:00", "2024-01-01 15:00:00"),
+        ("2024-01-01T10:00:00", "2024-01-01 15:00:00"),
+        ("2024-01-01T10:00:00+00:00", "2024-01-01 10:00:00"),
+        ("2024-01-01T10:00:00+02:00", "2024-01-01 08:00:00"),
+        ("2024-01-01T10:00:00-08:00", "2024-01-01 18:00:00"),
+    ],
+)
+def test_invocation_time_is_converted_to_utc(invocation_time, expected):
+    local_timezone = tz.gettz("America/New_York")
+    with patch("elementary.utils.time.tz.tzlocal", return_value=local_timezone):
+        filter_schema = FiltersSchema(invocation_time=invocation_time)
+    assert filter_schema.invocation_time == expected
 
 
 def test_empty_from_cli_params():

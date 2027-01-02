@@ -6,6 +6,7 @@ import pytest
 from dateutil import tz
 
 from elementary.utils.time import (
+    convert_local_time_to_timezone,
     convert_partial_iso_format_to_full_iso_format,
     convert_time_to_timezone,
     datetime_strftime,
@@ -45,6 +46,34 @@ def test_get_formatted_timedelta_minutes_delta():
 def test_get_formatted_timedelta_seconds_delta():
     formatted_timedelta = get_formatted_timedelta(12)
     assert formatted_timedelta == "12 seconds"
+
+
+def test_convert_local_time_to_timezone():
+    local_timezone = tz.gettz("America/New_York")
+    with patch("elementary.utils.time.tz.tzlocal", return_value=local_timezone):
+        # a time with no timezone is local time
+        converted = convert_local_time_to_timezone(datetime(2024, 1, 1, 10, 0, 0))
+        assert converted.tzname() == "UTC"
+        assert converted.replace(tzinfo=None) == datetime(2024, 1, 1, 15, 0, 0)
+
+        # a time that states its UTC offset keeps it
+        for time_with_offset, expected_hour in [
+            ("2024-01-01T10:00:00+00:00", 10),
+            ("2024-01-01T10:00:00+02:00", 8),
+            ("2024-01-01T10:00:00-08:00", 18),
+        ]:
+            converted = convert_local_time_to_timezone(
+                datetime.fromisoformat(time_with_offset)
+            )
+            assert converted.tzname() == "UTC"
+            assert converted.replace(tzinfo=None) == datetime(
+                2024, 1, 1, expected_hour, 0, 0
+            )
+
+        converted = convert_local_time_to_timezone(
+            datetime.fromisoformat("2024-01-01T10:00:00+00:00"), "Etc/GMT-2"
+        )
+        assert converted.replace(tzinfo=None) == datetime(2024, 1, 1, 12, 0, 0)
 
 
 def test_convert_time_to_timezone():
